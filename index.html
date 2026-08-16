@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rosé Beauty</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&amp;family=Jost:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            rose: { 50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3', 300: '#fda4af', 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48' },
+            blush: { 50: '#fdf2f8', 100: '#fce7f3', 200: '#fbcfe8', 300: '#f9a8d4', 400: '#f472b6', 500: '#ec4899' },
+            cream: '#fffbf7'
+          },
+          fontFamily: {
+            heading: ['Cormorant Garamond', 'serif'],
+            body: ['Jost', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .fade-in { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .cart-badge { position: absolute; top: -6px; right: -6px; background: #e11d48; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+    .product-card:hover .product-img { transform: scale(1.05); }
+    .product-img { transition: transform 0.4s ease; }
+    .nav-link { position: relative; }
+    .nav-link::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 1.5px; background: #e11d48; transition: width 0.3s; }
+    .nav-link:hover::after, .nav-link.active-nav::after { width: 100%; }
+    .overlay { background: rgba(0,0,0,0.4); }
+    input:focus { outline: none; box-shadow: 0 0 0 2px #fecdd3; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ <script src="/_sdk/telemetry_sdk.js"></script></head>
+ <body class="h-full bg-cream font-body text-gray-800 overflow-auto">
+  <div id="app" class="w-full min-h-full flex flex-col"><!-- Header -->
+   <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-rose-100">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between"><a href="#" onclick="navigate('home')" class="font-heading text-2xl md:text-3xl font-semibold text-rose-600 tracking-wide" id="brand-name">Rosé Beauty</a>
+     <nav class="hidden md:flex gap-6 text-sm font-medium text-gray-600"><a href="#" onclick="navigate('home')" class="nav-link active-nav" data-nav="home">Home</a> <a href="#" onclick="navigate('shop')" class="nav-link" data-nav="shop">Shop</a> <a href="#" onclick="navigate('skincare')" class="nav-link" data-nav="skincare">Skincare</a> <a href="#" onclick="navigate('about')" class="nav-link" data-nav="about">About</a> <a href="#" onclick="navigate('contact')" class="nav-link" data-nav="contact">Contact</a>
+     </nav>
+     <div class="flex items-center gap-4"><button onclick="toggleSearch()" class="text-gray-600 hover:text-rose-500 transition"><i data-lucide="search" class="w-5 h-5"></i></button> <button onclick="navigate('cart')" class="relative text-gray-600 hover:text-rose-500 transition"><i data-lucide="shopping-bag" class="w-5 h-5"></i><span id="cart-count" class="cart-badge hidden">0</span></button> <button onclick="navigate('profile')" class="text-gray-600 hover:text-rose-500 transition"><i data-lucide="user" class="w-5 h-5"></i></button> <button onclick="toggleMobileMenu()" class="md:hidden text-gray-600"><i data-lucide="menu" class="w-5 h-5"></i></button>
+     </div>
+    </div><!-- Search Bar -->
+    <div id="search-bar" class="hidden border-t border-rose-100 bg-white px-4 py-3">
+     <div class="max-w-xl mx-auto flex gap-2"><input type="text" id="search-input" placeholder="Search products..." class="flex-1 px-4 py-2 border border-rose-200 rounded-full text-sm" oninput="handleSearch(this.value)"> <button onclick="toggleSearch()" class="text-gray-400 hover:text-rose-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+     </div>
+     <div id="search-results" class="max-w-xl mx-auto mt-2"></div>
+    </div><!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-rose-100 bg-white px-4 py-3 space-y-2"><a href="#" onclick="navigate('home')" class="block py-2 text-sm text-gray-700">Home</a> <a href="#" onclick="navigate('shop')" class="block py-2 text-sm text-gray-700">Shop</a> <a href="#" onclick="navigate('skincare')" class="block py-2 text-sm text-gray-700">Skincare</a> <a href="#" onclick="navigate('about')" class="block py-2 text-sm text-gray-700">About</a> <a href="#" onclick="navigate('contact')" class="block py-2 text-sm text-gray-700">Contact</a>
+    </div>
+   </header><!-- Pages -->
+   <main class="flex-1"><!-- HOME PAGE -->
+    <div id="page-home" class="page active fade-in"><!-- Hero -->
+     <section class="relative bg-gradient-to-br from-rose-50 via-blush-50 to-white py-20 md:py-32 px-4 text-center overflow-hidden">
+      <div class="absolute inset-0 opacity-20">
+       <div class="absolute top-10 left-10 w-72 h-72 bg-rose-200 rounded-full blur-3xl"></div>
+       <div class="absolute bottom-10 right-10 w-96 h-96 bg-blush-200 rounded-full blur-3xl"></div>
+      </div>
+      <div class="relative z-10 max-w-3xl mx-auto">
+       <h1 id="hero-heading" class="font-heading text-4xl md:text-6xl lg:text-7xl font-light text-gray-800 leading-tight mb-6">Unveil Your Natural Radiance</h1>
+       <p id="hero-subtext" class="text-gray-500 text-lg md:text-xl font-light mb-8 max-w-xl mx-auto">Luxury skincare crafted with botanical essences for timeless beauty</p><button onclick="navigate('shop')" class="bg-rose-600 text-white px-8 py-3 rounded-full text-sm font-medium hover:bg-rose-700 transition shadow-lg shadow-rose-200">Shop Collection</button>
+      </div>
+     </section><!-- Categories -->
+     <section class="max-w-6xl mx-auto px-4 py-16">
+      <h2 class="font-heading text-3xl text-center mb-12 text-gray-800">Shop by Category</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+       <div onclick="navigate('shop','Cleanser')" class="cursor-pointer group text-center p-6 rounded-2xl bg-white border border-rose-100 hover:shadow-lg hover:shadow-rose-100 transition">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-rose-50 flex items-center justify-center text-2xl">
+         🧴
+        </div>
+        <p class="text-sm font-medium text-gray-700 group-hover:text-rose-600 transition">Cleansers</p>
+       </div>
+       <div onclick="navigate('shop','Serum')" class="cursor-pointer group text-center p-6 rounded-2xl bg-white border border-rose-100 hover:shadow-lg hover:shadow-rose-100 transition">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-blush-50 flex items-center justify-center text-2xl">
+         💧
+        </div>
+        <p class="text-sm font-medium text-gray-700 group-hover:text-rose-600 transition">Serums</p>
+       </div>
+       <div onclick="navigate('shop','Moisturizer')" class="cursor-pointer group text-center p-6 rounded-2xl bg-white border border-rose-100 hover:shadow-lg hover:shadow-rose-100 transition">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-rose-50 flex items-center justify-center text-2xl">
+         🌸
+        </div>
+        <p class="text-sm font-medium text-gray-700 group-hover:text-rose-600 transition">Moisturizers</p>
+       </div>
+       <div onclick="navigate('shop','Mask')" class="cursor-pointer group text-center p-6 rounded-2xl bg-white border border-rose-100 hover:shadow-lg hover:shadow-rose-100 transition">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-blush-50 flex items-center justify-center text-2xl">
+         ✨
+        </div>
+        <p class="text-sm font-medium text-gray-700 group-hover:text-rose-600 transition">Masks</p>
+       </div>
+      </div>
+     </section><!-- Bestsellers -->
+     <section class="bg-white py-16 px-4">
+      <div class="max-w-6xl mx-auto">
+       <h2 class="font-heading text-3xl text-center mb-12 text-gray-800">Bestsellers</h2>
+       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="bestsellers-grid"></div>
+      </div>
+     </section><!-- Testimonials -->
+     <section class="max-w-4xl mx-auto px-4 py-16 text-center">
+      <h2 class="font-heading text-3xl mb-10 text-gray-800">What Our Clients Say</h2>
+      <div class="grid md:grid-cols-2 gap-6">
+       <div class="bg-white p-6 rounded-2xl border border-rose-100">
+        <div class="flex gap-1 text-rose-400 justify-center mb-3">
+         ★★★★★
+        </div>
+        <p class="text-gray-600 text-sm italic mb-3">"My skin has never looked better. The rose serum is absolutely divine."</p>
+        <p class="text-xs font-medium text-gray-800">— Sophia M.</p>
+       </div>
+       <div class="bg-white p-6 rounded-2xl border border-rose-100">
+        <div class="flex gap-1 text-rose-400 justify-center mb-3">
+         ★★★★★
+        </div>
+        <p class="text-gray-600 text-sm italic mb-3">"Elegant packaging, beautiful scents, and visible results within a week."</p>
+        <p class="text-xs font-medium text-gray-800">— Isabella K.</p>
+       </div>
+      </div>
+     </section>
+    </div><!-- SHOP PAGE -->
+    <div id="page-shop" class="page fade-in">
+     <section class="max-w-6xl mx-auto px-4 py-10">
+      <h1 class="font-heading text-4xl mb-2 text-gray-800">Shop All</h1>
+      <p class="text-gray-500 mb-8">Discover our curated collection of premium beauty essentials</p>
+      <div class="flex flex-wrap gap-2 mb-8"><button onclick="filterProducts('All')" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium border border-rose-200 bg-rose-600 text-white">All</button> <button onclick="filterProducts('Cleanser')" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium border border-rose-200 text-gray-600 hover:bg-rose-50">Cleansers</button> <button onclick="filterProducts('Serum')" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium border border-rose-200 text-gray-600 hover:bg-rose-50">Serums</button> <button onclick="filterProducts('Moisturizer')" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium border border-rose-200 text-gray-600 hover:bg-rose-50">Moisturizers</button> <button onclick="filterProducts('Mask')" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium border border-rose-200 text-gray-600 hover:bg-rose-50">Masks</button> <button onclick="filterProducts('Toner')" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium border border-rose-200 text-gray-600 hover:bg-rose-50">Toners</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="shop-grid"></div>
+     </section>
+    </div><!-- SKINCARE PAGE -->
+    <div id="page-skincare" class="page fade-in">
+     <section class="max-w-4xl mx-auto px-4 py-10">
+      <h1 class="font-heading text-4xl mb-2 text-gray-800">Skincare Guide</h1>
+      <p class="text-gray-500 mb-10">Build your perfect routine with our expert recommendations</p>
+      <div class="space-y-6">
+       <div class="bg-white rounded-2xl p-6 border border-rose-100">
+        <div class="flex items-start gap-4"><span class="text-3xl">1</span>
+         <div>
+          <h3 class="font-heading text-xl font-semibold mb-1">Cleanse</h3>
+          <p class="text-gray-500 text-sm">Start with our Petal Soft Cleanser to gently remove impurities without stripping moisture.</p>
+         </div>
+        </div>
+       </div>
+       <div class="bg-white rounded-2xl p-6 border border-rose-100">
+        <div class="flex items-start gap-4"><span class="text-3xl">2</span>
+         <div>
+          <h3 class="font-heading text-xl font-semibold mb-1">Tone</h3>
+          <p class="text-gray-500 text-sm">Balance your skin's pH with our Rose Water Toner for a refreshed, dewy base.</p>
+         </div>
+        </div>
+       </div>
+       <div class="bg-white rounded-2xl p-6 border border-rose-100">
+        <div class="flex items-start gap-4"><span class="text-3xl">3</span>
+         <div>
+          <h3 class="font-heading text-xl font-semibold mb-1">Treat</h3>
+          <p class="text-gray-500 text-sm">Apply our Midnight Rose Serum to target fine lines and restore youthful luminosity.</p>
+         </div>
+        </div>
+       </div>
+       <div class="bg-white rounded-2xl p-6 border border-rose-100">
+        <div class="flex items-start gap-4"><span class="text-3xl">4</span>
+         <div>
+          <h3 class="font-heading text-xl font-semibold mb-1">Moisturize</h3>
+          <p class="text-gray-500 text-sm">Seal in hydration with our Cloud Cream for 24-hour plump, supple skin.</p>
+         </div>
+        </div>
+       </div>
+       <div class="bg-white rounded-2xl p-6 border border-rose-100">
+        <div class="flex items-start gap-4"><span class="text-3xl">5</span>
+         <div>
+          <h3 class="font-heading text-xl font-semibold mb-1">Protect</h3>
+          <p class="text-gray-500 text-sm">Shield with SPF 50 daily. Prevention is the ultimate anti-aging secret.</p>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="mt-10 text-center"><button onclick="navigate('shop')" class="bg-rose-600 text-white px-8 py-3 rounded-full text-sm font-medium hover:bg-rose-700 transition">Shop Routine Essentials</button>
+      </div>
+     </section>
+    </div><!-- ABOUT PAGE -->
+    <div id="page-about" class="page fade-in">
+     <section class="max-w-4xl mx-auto px-4 py-10">
+      <h1 class="font-heading text-4xl mb-6 text-gray-800">Our Story</h1>
+      <div class="bg-white rounded-2xl p-8 border border-rose-100 mb-8">
+       <p class="text-gray-600 leading-relaxed mb-4">Born from a passion for botanical beauty, Rosé Beauty was founded in 2019 with a simple mission: to create luxurious, effective skincare using the finest natural ingredients from around the world.</p>
+       <p class="text-gray-600 leading-relaxed mb-4">Every formula is developed in our Paris atelier, where science meets artistry. We believe skincare should be a ritual — a moment of self-care that nourishes both skin and soul.</p>
+       <p class="text-gray-600 leading-relaxed">Our products are cruelty-free, sustainably packaged, and formulated without parabens, sulfates, or synthetic fragrances.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4 text-center">
+       <div class="bg-rose-50 rounded-2xl p-6">
+        <p class="font-heading text-3xl text-rose-600 mb-1">100%</p>
+        <p class="text-xs text-gray-500">Cruelty Free</p>
+       </div>
+       <div class="bg-rose-50 rounded-2xl p-6">
+        <p class="font-heading text-3xl text-rose-600 mb-1">50+</p>
+        <p class="text-xs text-gray-500">Botanical Ingredients</p>
+       </div>
+       <div class="bg-rose-50 rounded-2xl p-6">
+        <p class="font-heading text-3xl text-rose-600 mb-1">30K+</p>
+        <p class="text-xs text-gray-500">Happy Customers</p>
+       </div>
+      </div>
+     </section>
+    </div><!-- CONTACT PAGE -->
+    <div id="page-contact" class="page fade-in">
+     <section class="max-w-2xl mx-auto px-4 py-10">
+      <h1 class="font-heading text-4xl mb-2 text-gray-800">Get in Touch</h1>
+      <p class="text-gray-500 mb-8">We'd love to hear from you</p>
+      <form onsubmit="handleContact(event)" class="bg-white rounded-2xl p-8 border border-rose-100 space-y-5">
+       <div><label for="contact-name" class="text-xs font-medium text-gray-600 mb-1 block">Name</label> <input type="text" id="contact-name" required class="w-full px-4 py-2.5 border border-rose-200 rounded-lg text-sm">
+       </div>
+       <div><label for="contact-email" class="text-xs font-medium text-gray-600 mb-1 block">Email</label> <input type="email" id="contact-email" required class="w-full px-4 py-2.5 border border-rose-200 rounded-lg text-sm">
+       </div>
+       <div><label for="contact-msg" class="text-xs font-medium text-gray-600 mb-1 block">Message</label> <textarea id="contact-msg" rows="4" required class="w-full px-4 py-2.5 border border-rose-200 rounded-lg text-sm resize-none"></textarea>
+       </div><button type="submit" class="w-full bg-rose-600 text-white py-3 rounded-lg text-sm font-medium hover:bg-rose-700 transition">Send Message</button>
+       <p id="contact-success" class="hidden text-green-600 text-sm text-center">Thank you! We'll get back to you soon. ✨</p>
+      </form>
+     </section>
+    </div><!-- CART PAGE -->
+    <div id="page-cart" class="page fade-in">
+     <section class="max-w-3xl mx-auto px-4 py-10">
+      <h1 class="font-heading text-4xl mb-8 text-gray-800">Your Bag</h1>
+      <div id="cart-items"></div>
+      <div id="cart-empty" class="text-center py-16">
+       <p class="text-5xl mb-4">🛍️</p>
+       <p class="text-gray-500 mb-4">Your bag is empty</p><button onclick="navigate('shop')" class="text-rose-600 text-sm font-medium underline">Continue Shopping</button>
+      </div>
+      <div id="cart-summary" class="hidden mt-8 bg-white rounded-2xl p-6 border border-rose-100">
+       <div class="flex justify-between items-center mb-4"><span class="font-medium text-gray-700">Subtotal</span> <span id="cart-total" class="font-heading text-2xl text-gray-800">$0</span>
+       </div>
+       <p class="text-xs text-gray-400 mb-4">Shipping calculated at checkout</p><button onclick="handleCheckout()" class="w-full bg-rose-600 text-white py-3 rounded-lg text-sm font-medium hover:bg-rose-700 transition">Proceed to Checkout</button>
+       <p id="checkout-msg" class="hidden text-center text-sm text-rose-600 mt-3 font-medium">✨ Demo — checkout not available</p>
+      </div>
+     </section>
+    </div><!-- PROFILE PAGE -->
+    <div id="page-profile" class="page fade-in">
+     <section class="max-w-md mx-auto px-4 py-10"><!-- Login/Signup View -->
+      <div id="auth-view">
+       <h1 class="font-heading text-4xl mb-8 text-center text-gray-800">Welcome Back</h1>
+       <div class="bg-white rounded-2xl p-8 border border-rose-100">
+        <div class="flex mb-6 border-b border-rose-100"><button onclick="switchAuth('login')" id="tab-login" class="flex-1 pb-3 text-sm font-medium text-rose-600 border-b-2 border-rose-600">Sign In</button> <button onclick="switchAuth('signup')" id="tab-signup" class="flex-1 pb-3 text-sm font-medium text-gray-400">Sign Up</button>
+        </div><!-- Login Form -->
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+         <div><label for="login-email" class="text-xs font-medium text-gray-600 mb-1 block">Email</label> <input type="email" id="login-email" required class="w-full px-4 py-2.5 border border-rose-200 rounded-lg text-sm">
+         </div>
+         <div><label for="login-pass" class="text-xs font-medium text-gray-600 mb-1 block">Password</label> <input type="password" id="login-pass" required class="w-full px-4 py-2.5 border border-rose-200 rounded-lg text-sm">
+         </div><button type="submit" class="w-full bg-rose-600 text-white py-3 rounded-lg text-sm font-medium hover:bg-rose-700 transition">Sign In</button>
+        </form><!-- Signup Form -->
+        <form id="signup-form" onsubmit="handleSignup(event)" class="space-y-4 hidden">
+         <div><label for="signup-name" class="text-xs font-medium text-gray-600 mb-1 block">Full Name</label> <input type="text" id="signup-name" required class="w-full px-4 py-2.5 border border-rose-200 rounded-lg text-sm">
+         </div>
+         <div><label for="signup-email" class="text-xs font-medium text-gray-600 mb-1 block">Email</label> <input type="email" id="signup-email" required class="w-full px-4 py-2.5 border border-rose-200 rounded-lg text-sm">
+         </div>
+         <div><label for="signup-pass" class="text-xs font-medium text-gray-600 mb-1 block">Password</label> <input type="password" id="signup-pass" required class="w-full px-4 py-2.5 border border-rose-200 rounded-lg text-sm">
+         </div><button type="submit" class="w-full bg-rose-600 text-white py-3 rounded-lg text-sm font-medium hover:bg-rose-700 transition">Create Account</button>
+        </form>
+        <p id="auth-error" class="hidden text-red-500 text-xs text-center mt-3"></p>
+       </div>
+      </div><!-- Logged In View -->
+      <div id="profile-view" class="hidden">
+       <h1 class="font-heading text-4xl mb-8 text-center text-gray-800">My Profile</h1>
+       <div class="bg-white rounded-2xl p-8 border border-rose-100 text-center">
+        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-rose-200 to-blush-200 flex items-center justify-center text-3xl mb-4">
+         🌷
+        </div>
+        <p id="profile-name" class="font-heading text-xl font-semibold text-gray-800 mb-1"></p>
+        <p id="profile-email" class="text-sm text-gray-400 mb-6"></p>
+        <div class="space-y-3 text-left mb-6">
+         <div class="flex justify-between py-2 border-b border-rose-50"><span class="text-sm text-gray-500">Member Since</span> <span class="text-sm text-gray-800">2024</span>
+         </div>
+         <div class="flex justify-between py-2 border-b border-rose-50"><span class="text-sm text-gray-500">Orders</span> <span class="text-sm text-gray-800">0</span>
+         </div>
+         <div class="flex justify-between py-2 border-b border-rose-50"><span class="text-sm text-gray-500">Wishlist</span> <span class="text-sm text-gray-800">0 items</span>
+         </div>
+        </div><button onclick="handleLogout()" class="w-full border border-rose-200 text-rose-600 py-2.5 rounded-lg text-sm font-medium hover:bg-rose-50 transition">Sign Out</button>
+       </div>
+      </div>
+     </section>
+    </div>
+   </main><!-- Footer -->
+   <footer class="bg-white border-t border-rose-100 py-10 px-4 mt-auto">
+    <div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-8 text-center md:text-left">
+     <div>
+      <p class="font-heading text-xl text-rose-600 mb-2">Rosé Beauty</p>
+      <p class="text-xs text-gray-400">Luxury skincare, naturally crafted.</p>
+     </div>
+     <div>
+      <p class="text-xs font-medium text-gray-700 mb-2">Quick Links</p>
+      <div class="space-y-1"><a href="#" onclick="navigate('shop')" class="block text-xs text-gray-400 hover:text-rose-500">Shop</a> <a href="#" onclick="navigate('skincare')" class="block text-xs text-gray-400 hover:text-rose-500">Skincare Guide</a> <a href="#" onclick="navigate('about')" class="block text-xs text-gray-400 hover:text-rose-500">About</a>
+      </div>
+     </div>
+     <div>
+      <p class="text-xs font-medium text-gray-700 mb-2">Follow Us</p>
+      <div class="flex gap-3 justify-center md:justify-start"><span class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center text-rose-400 text-sm"><i data-lucide="instagram" class="w-4 h-4"></i></span> <span class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center text-rose-400 text-sm"><i data-lucide="twitter" class="w-4 h-4"></i></span> <span class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center text-rose-400 text-sm"><i data-lucide="facebook" class="w-4 h-4"></i></span>
+      </div>
+     </div>
+    </div>
+    <p class="text-center text-xs text-gray-300 mt-8">© 2024 Rosé Beauty. All rights reserved.</p>
+   </footer><!-- Toast -->
+   <div id="toast" class="fixed bottom-6 right-6 bg-gray-800 text-white text-sm px-5 py-3 rounded-xl shadow-lg hidden z-50 transition-all"></div>
+  </div>
+  <script>
+    // Product Data
+    const products = [
+      { id: 1, name: "Petal Soft Cleanser", category: "Cleanser", price: 38, emoji: "🧴", desc: "Gentle foaming cleanser with rose extract", bestseller: true },
+      { id: 2, name: "Midnight Rose Serum", category: "Serum", price: 72, emoji: "💧", desc: "Anti-aging serum with rosehip & retinol", bestseller: true },
+      { id: 3, name: "Cloud Cream Moisturizer", category: "Moisturizer", price: 54, emoji: "☁️", desc: "Lightweight 24hr hydration with hyaluronic acid", bestseller: true },
+      { id: 4, name: "Rose Water Toner", category: "Toner", price: 32, emoji: "🌹", desc: "pH-balancing mist with damask rose", bestseller: false },
+      { id: 5, name: "Glow Mask", category: "Mask", price: 46, emoji: "✨", desc: "5-minute radiance mask with vitamin C", bestseller: false },
+      { id: 6, name: "Velvet Eye Cream", category: "Moisturizer", price: 48, emoji: "👁️", desc: "Depuffing eye cream with caffeine & peptides", bestseller: false },
+      { id: 7, name: "Botanical Cleanser Oil", category: "Cleanser", price: 42, emoji: "🫧", desc: "Double cleanse oil with camellia & jojoba", bestseller: false },
+      { id: 8, name: "Luminous Vitamin C Serum", category: "Serum", price: 68, emoji: "🍊", desc: "Brightening serum with 15% vitamin C", bestseller: true },
+      { id: 9, name: "Hydra Gel Mask", category: "Mask", price: 28, emoji: "💎", desc: "Cooling hydrogel mask for instant plumping", bestseller: false },
+    ];
+
+    let cart = [];
+    let currentUser = null;
+    let currentFilter = 'All';
+
+    // Navigation
+    function navigate(page, filter) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('page-' + page);
+      if (target) { target.classList.add('active'); target.classList.remove('fade-in'); void target.offsetWidth; target.classList.add('fade-in'); }
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active-nav'));
+      const navLink = document.querySelector(`[data-nav="${page}"]`);
+      if (navLink) navLink.classList.add('active-nav');
+      document.getElementById('mobile-menu').classList.add('hidden');
+      window.scrollTo(0, 0);
+      if (page === 'shop' && filter) { filterProducts(filter); }
+      if (page === 'shop') renderShop();
+      if (page === 'cart') renderCart();
+    }
+
+    function toggleSearch() { document.getElementById('search-bar').classList.toggle('hidden'); document.getElementById('search-input').focus(); }
+    function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+
+    // Product Card
+    function productCard(p) {
+      return `<div class="product-card bg-white rounded-2xl border border-rose-100 overflow-hidden hover:shadow-lg hover:shadow-rose-50 transition group">
+        <div class="h-48 bg-gradient-to-br from-rose-50 to-blush-50 flex items-center justify-center overflow-hidden">
+          <span class="product-img text-6xl">${p.emoji}</span>
+        </div>
+        <div class="p-5">
+          <p class="text-xs text-rose-400 font-medium mb-1">${p.category}</p>
+          <h3 class="font-heading text-lg font-semibold text-gray-800 mb-1">${p.name}</h3>
+          <p class="text-xs text-gray-400 mb-3">${p.desc}</p>
+          <div class="flex items-center justify-between">
+            <span class="font-heading text-xl text-gray-800">$${p.price}</span>
+            <button onclick="addToCart(${p.id})" class="bg-rose-600 text-white px-4 py-2 rounded-full text-xs font-medium hover:bg-rose-700 transition">Add to Bag</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    // Render Bestsellers
+    function renderBestsellers() {
+      document.getElementById('bestsellers-grid').innerHTML = products.filter(p => p.bestseller).slice(0, 3).map(productCard).join('');
+    }
+
+    // Render Shop
+    function renderShop() {
+      const filtered = currentFilter === 'All' ? products : products.filter(p => p.category === currentFilter);
+      document.getElementById('shop-grid').innerHTML = filtered.map(productCard).join('');
+    }
+
+    function filterProducts(cat) {
+      currentFilter = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => { b.classList.remove('bg-rose-600', 'text-white'); b.classList.add('text-gray-600'); });
+      event.target.classList.add('bg-rose-600', 'text-white'); event.target.classList.remove('text-gray-600');
+      renderShop();
+    }
+
+    // Cart
+    function addToCart(id) {
+      const existing = cart.find(c => c.id === id);
+      if (existing) { existing.qty++; } else { cart.push({ id, qty: 1 }); }
+      updateCartBadge();
+      showToast('Added to bag ✨');
+    }
+
+    function removeFromCart(id) { cart = cart.filter(c => c.id !== id); renderCart(); updateCartBadge(); }
+    function updateQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      if (item) { item.qty += delta; if (item.qty <= 0) removeFromCart(id); else renderCart(); }
+      updateCartBadge();
+    }
+
+    function updateCartBadge() {
+      const count = cart.reduce((s, c) => s + c.qty, 0);
+      const badge = document.getElementById('cart-count');
+      if (count > 0) { badge.classList.remove('hidden'); badge.textContent = count; } else { badge.classList.add('hidden'); }
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items');
+      const empty = document.getElementById('cart-empty');
+      const summary = document.getElementById('cart-summary');
+      if (cart.length === 0) { container.innerHTML = ''; empty.classList.remove('hidden'); summary.classList.add('hidden'); return; }
+      empty.classList.add('hidden'); summary.classList.remove('hidden');
+      container.innerHTML = cart.map(c => {
+        const p = products.find(pr => pr.id === c.id);
+        return `<div class="flex items-center gap-4 bg-white rounded-xl p-4 border border-rose-100 mb-3">
+          <div class="w-16 h-16 rounded-lg bg-rose-50 flex items-center justify-center text-2xl flex-shrink-0">${p.emoji}</div>
+          <div class="flex-1 min-w-0">
+            <p class="font-medium text-sm text-gray-800 truncate">${p.name}</p>
+            <p class="text-xs text-gray-400">$${p.price}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="updateQty(${p.id},-1)" class="w-7 h-7 rounded-full border border-rose-200 flex items-center justify-center text-gray-500 hover:bg-rose-50 text-sm">−</button>
+            <span class="text-sm w-5 text-center">${c.qty}</span>
+            <button onclick="updateQty(${p.id},1)" class="w-7 h-7 rounded-full border border-rose-200 flex items-center justify-center text-gray-500 hover:bg-rose-50 text-sm">+</button>
+          </div>
+          <button onclick="removeFromCart(${p.id})" class="text-gray-300 hover:text-rose-500 ml-2"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>`;
+      }).join('');
+      const total = cart.reduce((s, c) => { const p = products.find(pr => pr.id === c.id); return s + p.price * c.qty; }, 0);
+      document.getElementById('cart-total').textContent = '$' + total;
+      lucide.createIcons();
+    }
+
+    function handleCheckout() { document.getElementById('checkout-msg').classList.remove('hidden'); }
+
+    // Search
+    function handleSearch(val) {
+      const results = document.getElementById('search-results');
+      if (!val.trim()) { results.innerHTML = ''; return; }
+      const matches = products.filter(p => p.name.toLowerCase().includes(val.toLowerCase()) || p.category.toLowerCase().includes(val.toLowerCase()));
+      if (matches.length === 0) { results.innerHTML = '<p class="text-sm text-gray-400 py-2">No products found</p>'; return; }
+      results.innerHTML = matches.map(p => `<div class="flex items-center gap-3 py-2 px-3 hover:bg-rose-50 rounded-lg cursor-pointer" onclick="navigate('shop');toggleSearch();">
+        <span class="text-xl">${p.emoji}</span><span class="text-sm text-gray-700">${p.name}</span><span class="text-xs text-gray-400 ml-auto">$${p.price}</span>
+      </div>`).join('');
+    }
+
+    // Auth
+    function switchAuth(tab) {
+      document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('signup-form').classList.toggle('hidden', tab !== 'signup');
+      document.getElementById('tab-login').classList.toggle('text-rose-600', tab === 'login');
+      document.getElementById('tab-login').classList.toggle('border-b-2', tab === 'login');
+      document.getElementById('tab-login').classList.toggle('border-rose-600', tab === 'login');
+      document.getElementById('tab-login').classList.toggle('text-gray-400', tab !== 'login');
+      document.getElementById('tab-signup').classList.toggle('text-rose-600', tab === 'signup');
+      document.getElementById('tab-signup').classList.toggle('border-b-2', tab === 'signup');
+      document.getElementById('tab-signup').classList.toggle('border-rose-600', tab === 'signup');
+      document.getElementById('tab-signup').classList.toggle('text-gray-400', tab !== 'signup');
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const stored = JSON.parse(localStorage.getItem('roseUser') || 'null');
+      if (stored && stored.email === email) { currentUser = stored; showProfile(); }
+      else { showAuthError('No account found. Please sign up.'); }
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById('signup-name').value;
+      const email = document.getElementById('signup-email').value;
+      currentUser = { name, email };
+      localStorage.setItem('roseUser', JSON.stringify(currentUser));
+      showProfile();
+      showToast('Welcome to Rosé Beauty! 🌸');
+    }
+
+    function showProfile() {
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('profile-view').classList.remove('hidden');
+      document.getElementById('profile-name').textContent = currentUser.name;
+      document.getElementById('profile-email').textContent = currentUser.email;
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      document.getElementById('auth-view').classList.remove('hidden');
+      document.getElementById('profile-view').classList.add('hidden');
+      showToast('Signed out successfully');
+    }
+
+    function showAuthError(msg) { const el = document.getElementById('auth-error'); el.textContent = msg; el.classList.remove('hidden'); }
+
+    function handleContact(e) {
+      e.preventDefault();
+      document.getElementById('contact-success').classList.remove('hidden');
+      e.target.reset();
+      setTimeout(() => document.getElementById('contact-success').classList.add('hidden'), 4000);
+    }
+
+    // Toast
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg; toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2500);
+    }
+
+    // Init
+    renderBestsellers();
+    renderShop();
+    const stored = JSON.parse(localStorage.getItem('roseUser') || 'null');
+    if (stored) { currentUser = stored; }
+    lucide.createIcons();
+
+    // Element SDK
+    const defaultConfig = {
+      brand_name: 'Rosé Beauty',
+      hero_heading: 'Unveil Your Natural Radiance',
+      hero_subtext: 'Luxury skincare crafted with botanical essences for timeless beauty',
+      primary_color: '#e11d48',
+      surface_color: '#ffffff',
+      text_color: '#1f2937',
+      accent_color: '#fff1f2',
+      secondary_action_color: '#9ca3af',
+      font_family: 'Cormorant Garamond',
+      font_size: 16
+    };
+
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        const brand = config.brand_name || defaultConfig.brand_name;
+        const heading = config.hero_heading || defaultConfig.hero_heading;
+        const subtext = config.hero_subtext || defaultConfig.hero_subtext;
+        const font = config.font_family || defaultConfig.font_family;
+        const size = config.font_size || defaultConfig.font_size;
+        const primary = config.primary_color || defaultConfig.primary_color;
+        const surface = config.surface_color || defaultConfig.surface_color;
+        const textColor = config.text_color || defaultConfig.text_color;
+
+        document.getElementById('brand-name').textContent = brand;
+        document.getElementById('hero-heading').textContent = heading;
+        document.getElementById('hero-subtext').textContent = subtext;
+        document.getElementById('hero-heading').style.fontFamily = `${font}, serif`;
+        document.getElementById('hero-heading').style.fontSize = `${size * 3.5}px`;
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          { get: () => config.accent_color || defaultConfig.accent_color, set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }},
+          { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }},
+          { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }},
+          { get: () => config.primary_color || defaultConfig.primary_color, set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }},
+          { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); }},
+        ],
+        borderables: [],
+        fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }},
+        fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }}
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['brand_name', config.brand_name || defaultConfig.brand_name],
+        ['hero_heading', config.hero_heading || defaultConfig.hero_heading],
+        ['hero_subtext', config.hero_subtext || defaultConfig.hero_subtext]
+      ])
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a089194bf8c48a1c',t:'MTc4MDkzNDMxNA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
